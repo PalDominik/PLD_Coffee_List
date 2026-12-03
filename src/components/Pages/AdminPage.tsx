@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Coffee } from "../../Types/Type";
+import type { Coffee, Coffeedto } from "../../Types/Type";
 import { addCoffee, deleteCoffee, getCoffees, updateCoffee } from "../Backend_stuff/DataGathering";
 import { makeId, changeNumber } from "../Page_Componets/Utility";
 
@@ -21,8 +21,8 @@ const emptyForm = {
 function AdminPage() {
   const [coffees, setCoffees] = useState<Coffee[]>([]);
   const [form, setForm] = useState(emptyForm);
-  const [update,setUpdate] = useState<boolean>(false);
-  const [editId,setEditId] = useState<string>("");
+  const [update, setUpdate] = useState<boolean>(false);
+  const [editId, setEditId] = useState<string>("");
   async function loadData() {
     try {
       const data = await getCoffees();
@@ -64,7 +64,7 @@ function AdminPage() {
     loadData();
   }
 
-  
+
   async function handleDelete(coffee: Coffee) {
     if (confirm("Szeretnéd törlni " + coffee.name + "-t a listából?")) {
       await deleteCoffee(coffee.id);
@@ -72,7 +72,7 @@ function AdminPage() {
     }
   }
 
-  
+
   async function toggleImport(coffee: Coffee) {
     await updateCoffee(coffee.id, { import: !coffee.import });
     loadData();
@@ -83,7 +83,7 @@ function AdminPage() {
     loadData();
   }
 
-  
+
   async function changePrice(coffee: Coffee, amount: number) {
     const newPrice = changeNumber(coffee.price, amount, 0, 1000);
     await updateCoffee(coffee.id, { price: newPrice });
@@ -99,7 +99,7 @@ function AdminPage() {
 
 
 
-  async function handleUpdateForm(coffee : Coffee) {
+  async function handleUpdateForm(coffee: Coffee) {
     setUpdate(true);
     setEditId(coffee.id)
     const updateForm = {
@@ -118,14 +118,17 @@ function AdminPage() {
     setForm(updateForm)
   }
 
-  async function updateData()
-  {
-    if(editId === "" || editId === null)
-    {
+  async function updateData(e: React.SubmitEvent) {
+    e.preventDefault()
+    if (editId === "" || editId === null) {
       return;
     }
-    const updateCofe: Coffee = {
-      id: editId,
+
+    if (form.name === "" || form.price === "") {
+      alert("Name and price are required!");
+      return;
+    }
+    const updateCoffe: Coffeedto = {
       name: form.name,
       date: form.date,
       import: form.import,
@@ -138,11 +141,14 @@ function AdminPage() {
       inStock: form.inStock,
       tags: form.tags.split(",").map((t) => t.trim()).filter((t) => t !== ""),
     };
-
+    setUpdate(false)
+    await updateCoffee(editId, updateCoffe);
+    setEditId("0000")
+    setForm(emptyForm);
+    loadData();
   }
 
-  function handleDenine()
-  {
+  function handleDenine() {
     setForm(emptyForm)
   }
 
@@ -155,7 +161,7 @@ function AdminPage() {
 
       <div className="card mb-3">
         <div className="card-header">Új kávék hozzáadása/módositása</div>
-        <form className="card-body" onSubmit={update? (updateData):(handleAdd)}>
+        <form className="card-body" onSubmit={update ? (updateData) : (handleAdd)}>
           <div className="row g-2">
             <div className="col-md-4">
               <label className="form-label">Kávé neve</label>
@@ -231,8 +237,8 @@ function AdminPage() {
             </div>
           </div>
 
-          <button type="submit" className="btn btn-success mt-3">{update? "Kávé módositása" : "Kávé hozzáadása"}</button>
-          {update? <button type="button" className="btn btn-danger" onClick={() => handleDenine()}>Mégsem</button> : ""}
+          <button type="submit" className="btn btn-success mt-3">{update ? "Kávé módositása" : "Kávé hozzáadása"}</button>
+          {update ? <button type="button" className="btn btn-danger" onClick={() => handleDenine()}>Mégsem</button> : ""}
         </form>
       </div>
 
@@ -283,8 +289,8 @@ function AdminPage() {
                     {coffee.inStock ? "✅" : "❌"}
                   </button>
                 </td>
-              <td className="d-flex gap-3">{coffee.tags.map(e => (
-                  <span className="btn bg-secondary px-2 py-1" style={{color: "#FFFFFF"}}>{e.toString()}</span>
+                <td className="d-flex gap-3">{coffee.tags.map(e => (
+                  <span className="btn bg-secondary px-2 py-1" style={{ color: "#FFFFFF" }}>{e.toString()}</span>
                 ))}</td>
                 <td>
                   <button className="btn btn-sm btn-danger p-1" onClick={() => handleDelete(coffee)}>Törlés</button>
